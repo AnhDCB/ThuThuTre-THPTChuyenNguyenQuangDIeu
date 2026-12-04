@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBoss() {
+      return isSignedIn() && exists(/databases/$(database)/documents/bosses/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isBoss() || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Public categories: Everyone can read visible categories. Only Boss can create/update/delete.
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isBoss();
+    }
+
+    // Public posts: Everyone can read published posts.
+    // Admins can create posts and manage their own posts. Boss can manage all.
+    match /posts/{postId} {
+      allow read: if resource.data.status == 'PUBLISHED' || isAdmin();
+      allow create: if isAdmin() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isBoss() || (isAdmin() && resource.data.authorId == request.auth.uid);
+      allow delete: if isBoss() || (isAdmin() && resource.data.authorId == request.auth.uid);
+
+      // Comments subcollection
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.resource.data.content is string 
+                      && request.resource.data.content.size() > 0 
+                      && request.resource.data.content.size() <= 1000;
+        allow delete: if isAdmin();
+        allow update: if false;
+      }
+    }
+
+    // Audit logs: Only Boss can view. Server writes logs.
+    match /auditLogs/{logId} {
+      allow read: if isBoss();
+      allow write: if false;
+    }
+
+    // Blocked viewers: Only Boss can read/write.
+    match /blockedViewers/{viewerId} {
+      allow read, write: if isBoss();
+    }
+
+    // User accounts: Boss manages all, Admin reads own profile.
+    match /users/{userId} {
+      allow read: if isBoss() || (isSignedIn() && request.auth.uid == userId);
+      allow write: if isBoss();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Thủ Thư Trẻ - Trường THPT Chuyên Nguyễn Quang Diêu",
+  "description": "Thủ Thư Trẻ - Nơi chúng ta gặp nhau, chia sẻ cho nhau những điều tốt đẹp và ý nghĩa nhất. Cổng thông tin thư viện Trường THPT Chuyên Nguyễn Quang Diêu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

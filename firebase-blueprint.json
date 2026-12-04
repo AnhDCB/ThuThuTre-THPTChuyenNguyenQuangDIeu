@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "users": {
+      "title": "User",
+      "description": "User account for Admin or Boss roles",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["ADMIN", "BOSS"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "LOCKED", "REVOKED"] },
+        "createdAt": { "type": "string" },
+        "lastLogin": { "type": "string" }
+      },
+      "required": ["username", "role", "status"]
+    },
+    "categories": {
+      "title": "Category",
+      "description": "Content categories of the school library",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 512 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "order", "isVisible"]
+    },
+    "posts": {
+      "title": "Post",
+      "description": "Library articles, announcements, materials, and books",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 256 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 50000 },
+        "thumbnail": { "type": "string", "maxLength": 2048 },
+        "images": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 2048 },
+        "attachments": { "type": "array" },
+        "externalLinks": { "type": "array" },
+        "authorId": { "type": "string", "maxLength": 64 },
+        "authorName": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["PUBLISHED", "DRAFT"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["title", "categoryId", "content", "authorId", "authorName", "status"]
+    },
+    "comments": {
+      "title": "Comment",
+      "description": "Public comments from Viewers on library articles",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 64 },
+        "authorName": { "type": "string", "maxLength": 64 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "visitorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["postId", "authorName", "content", "createdAt"]
+    },
+    "auditLogs": {
+      "title": "AuditLog",
+      "description": "System activity logs recorded on server",
+      "type": "object",
+      "properties": {
+        "account": { "type": "string", "maxLength": 64 },
+        "action": { "type": "string", "maxLength": 64 },
+        "target": { "type": "string", "maxLength": 256 },
+        "timestamp": { "type": "string" },
+        "result": { "type": "string", "maxLength": 32 },
+        "details": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["account", "action", "target", "timestamp", "result"]
+    },
+    "blockedViewers": {
+      "title": "BlockedViewer",
+      "description": "List of abusive visitors blocked from commenting or liking",
+      "type": "object",
+      "properties": {
+        "visitorId": { "type": "string", "maxLength": 128 },
+        "ip": { "type": "string", "maxLength": 64 },
+        "reason": { "type": "string", "maxLength": 256 },
+        "blockedAt": { "type": "string" },
+        "blockedBy": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["visitorId", "reason", "blockedAt", "blockedBy"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "Admin and Boss account records"
+    },
+    "/categories/{categoryId}": {
+      "schema": "categories",
+      "description": "Six main library categories"
+    },
+    "/posts/{postId}": {
+      "schema": "posts",
+      "description": "Articles and resources"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": "comments",
+      "description": "Comments attached to posts"
+    },
+    "/auditLogs/{logId}": {
+      "schema": "auditLogs",
+      "description": "Tamper-proof system activity log"
+    },
+    "/blockedViewers/{viewerId}": {
+      "schema": "blockedViewers",
+      "description": "Blocked visitor identities"
+    }
+  }
+}
